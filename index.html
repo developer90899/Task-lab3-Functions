@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Arrays & Objects: Interactive Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .syntax-k { color: #c678dd; } /* Keyword - Purple */
+        .syntax-f { color: #61afef; } /* Function - Blue */
+        .syntax-s { color: #98c379; } /* String - Green */
+        .syntax-v { color: #e06c75; } /* Variable - Red */
+        .syntax-n { color: #d19a66; } /* Number - Orange */
+        .syntax-c { color: #5c6370; font-style: italic; } /* Comment - Grey */
+        .syntax-o { color: #e5c07b; } /* Object Key - Yellow/Gold */
+
+        .nav-item.active {
+            background-color: #1e293b;
+            color: #60a5fa;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .fade-enter {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+    <!-- Application Structure Plan:
+         - New Lab focusing on Arrays, Loops (without advanced methods), and basic Objects.
+         - Dashboard updates mastery based on 4 pillars: Arrays, Objects, Loop Logic, Problem Solving.
+         - Tasks specifically force raw looping (for, while) and basic array manipulation (push, pop).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex flex-col md:flex-row h-screen overflow-hidden text-slate-800">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center z-50">
+        <span class="font-bold text-lg font-code">JS<span class="text-blue-500">.DataLab</span></span>
+        <button id="menuBtn" class="text-slate-300 hover:text-white">☰</button>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="bg-slate-900 text-slate-400 w-full md:w-72 flex-shrink-0 flex flex-col transition-transform transform -translate-x-full md:translate-x-0 absolute md:relative h-full z-40 border-r border-slate-800">
+        <div class="p-6 hidden md:block border-b border-slate-800">
+            <h1 class="text-2xl font-bold text-white tracking-tight font-code">JS<span class="text-blue-500">.DataLab</span></h1>
+            <p class="text-xs mt-2 text-slate-500">Arrays, Objects & Loops</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="nav('dashboard')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors active" data-target="dashboard">
+                        📊 Dashboard
+                    </button>
+                </li>
+                
+                <li class="px-6 py-2 mt-4 text-xs font-bold uppercase tracking-wider text-slate-600">Part 1: Theory</li>
+                <li>
+                    <button onclick="nav('array-theory')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="array-theory">
+                        📚 Array Basics
+                    </button>
+                </li>
+                <li>
+                    <button onclick="nav('obj-theory')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="obj-theory">
+                        📦 Object Basics
+                    </button>
+                </li>
+
+                <li class="px-6 py-2 mt-4 text-xs font-bold uppercase tracking-wider text-slate-600">Part 2: Problem Solving</li>
+                <li>
+                    <button onclick="nav('task-sum')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="task-sum">
+                        ➕ Array Summation
+                    </button>
+                </li>
+                <li>
+                    <button onclick="nav('task-max')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="task-max">
+                        🏔️ Find the Max
+                    </button>
+                </li>
+                <li>
+                    <button onclick="nav('task-bouncer')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="task-bouncer">
+                        🛡️ The Array Bouncer
+                    </button>
+                </li>
+                <li>
+                    <button onclick="nav('task-obj')" class="nav-item w-full text-left px-6 py-3 hover:bg-slate-800 hover:text-white transition-colors" data-target="task-obj">
+                        🛠️ Object Factory
+                    </button>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="p-4 text-xs text-center border-t border-slate-800 text-slate-600">
+            *No map/filter/find allowed!*
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-slate-50 relative w-full">
+        <!-- Overlay for mobile -->
+        <div id="overlay" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+        <div class="max-w-5xl mx-auto p-6 md:p-10 pb-20">
+            
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section fade-enter">
+                <header class="mb-8">
+                    <h2 class="text-3xl font-bold text-slate-900 mb-2">Data Structures & Logic Lab</h2>
+                    <p class="text-slate-600">Master the core data structures: <strong>Arrays</strong> and <strong>Objects</strong>. In this lab, you will solve problems using pure loops, building your algorithmic thinking without relying on advanced built-in methods.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-800 mb-4 border-b pb-2">Skill Radar</h3>
+                        <div class="chart-container flex-grow">
+                            <canvas id="skillChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-6">
+                        <div class="bg-indigo-600 text-white rounded-xl shadow-md p-6">
+                            <h3 class="font-bold text-xl mb-2 flex items-center gap-2">⚠️ The Golden Rule</h3>
+                            <p class="text-indigo-100 mb-4">For the Problem Solving challenges, you are <strong>NOT ALLOWED</strong> to use advanced array methods like:</p>
+                            <div class="flex flex-wrap gap-2 font-code text-sm mb-4">
+                                <span class="bg-red-500/20 text-red-100 px-2 py-1 rounded">.map()</span>
+                                <span class="bg-red-500/20 text-red-100 px-2 py-1 rounded">.filter()</span>
+                                <span class="bg-red-500/20 text-red-100 px-2 py-1 rounded">.find()</span>
+                            </div>
+                            <p class="text-sm font-semibold text-indigo-50">You MUST use raw loops (<code class="bg-indigo-800 px-1 rounded">for</code>, <code class="bg-indigo-800 px-1 rounded">while</code>) and basic tools like <code class="bg-indigo-800 px-1 rounded">.push()</code> or <code class="bg-indigo-800 px-1 rounded">.length</code> to build algorithmic muscle.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Array Theory -->
+            <section id="array-theory" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wide">Part 1: Theory</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Array Basics</h2>
+                    <p class="text-slate-600 mt-2">Predict the output for these fundamental Array operations.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Q1 -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-slate-900 rounded p-4 font-code text-sm text-slate-300 mb-4">
+                            <span class="syntax-k">let</span> <span class="syntax-v">fruits</span> = [<span class="syntax-s">"Apple"</span>, <span class="syntax-s">"Banana"</span>, <span class="syntax-s">"Cherry"</span>];<br>
+                            <span class="syntax-f">console.log</span>(<span class="syntax-v">fruits</span>[<span class="syntax-n">3</span>]);
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">What is printed to the console?</h4>
+                        <div class="flex gap-3">
+                            <button onclick="checkQuiz(this, 'undefined', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">"Cherry"</button>
+                            <button onclick="checkQuiz(this, 'undefined', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">undefined</button>
+                            <button onclick="checkQuiz(this, 'undefined', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">Error</button>
+                        </div>
+                        <div class="feedback hidden mt-3 text-sm p-3 rounded bg-slate-100"></div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-slate-900 rounded p-4 font-code text-sm text-slate-300 mb-4">
+                            <span class="syntax-k">let</span> <span class="syntax-v">nums</span> = [<span class="syntax-n">10</span>, <span class="syntax-n">20</span>];<br>
+                            <span class="syntax-v">nums</span>.<span class="syntax-f">push</span>(<span class="syntax-n">30</span>);<br>
+                            <span class="syntax-v">nums</span>.<span class="syntax-f">shift</span>();<br>
+                            <span class="syntax-f">console.log</span>(<span class="syntax-v">nums</span>.<span class="syntax-o">length</span>);
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">What is the final length of the array?</h4>
+                        <div class="flex gap-3">
+                            <button onclick="checkQuiz(this, '2', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">3</button>
+                            <button onclick="checkQuiz(this, '2', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">2</button>
+                            <button onclick="checkQuiz(this, '2', 'arrays')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm">1</button>
+                        </div>
+                        <div class="feedback hidden mt-3 text-sm p-3 rounded bg-slate-100"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Object Theory -->
+            <section id="obj-theory" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wide">Part 1: Theory</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Object Basics</h2>
+                    <p class="text-slate-600 mt-2">Objects store data in key-value pairs. Predict how to interact with them.</p>
+                </header>
+
+                <div class="space-y-6">
+                    <!-- Q1 -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-slate-900 rounded p-4 font-code text-sm text-slate-300 mb-4">
+                            <span class="syntax-k">let</span> <span class="syntax-v">user</span> = {<br>
+                            &nbsp;&nbsp;<span class="syntax-o">name</span>: <span class="syntax-s">"Ali"</span>,<br>
+                            &nbsp;&nbsp;<span class="syntax-o">age</span>: <span class="syntax-n">25</span><br>
+                            };<br>
+                            <span class="syntax-v">user</span>.<span class="syntax-o">job</span> = <span class="syntax-s">"Developer"</span>;<br>
+                            <span class="syntax-f">console.log</span>(<span class="syntax-v">user</span>.<span class="syntax-o">job</span>);
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">What happens here?</h4>
+                        <div class="flex flex-col md:flex-row gap-3">
+                            <button onclick="checkQuiz(this, 'Adds', 'objects')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm text-left">Error: You can't add properties later.</button>
+                            <button onclick="checkQuiz(this, 'Adds', 'objects')" class="flex-1 py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm text-left">Adds 'job' to the object and prints "Developer".</button>
+                        </div>
+                        <div class="feedback hidden mt-3 text-sm p-3 rounded bg-slate-100"></div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="bg-slate-900 rounded p-4 font-code text-sm text-slate-300 mb-4">
+                            <span class="syntax-k">let</span> <span class="syntax-v">car</span> = { <span class="syntax-o">brand</span>: <span class="syntax-s">"Toyota"</span> };<br>
+                            <span class="syntax-k">let</span> <span class="syntax-v">key</span> = <span class="syntax-s">"brand"</span>;<br>
+                            <span class="syntax-c">// We want to print "Toyota" using the variable 'key'</span><br>
+                            <span class="syntax-f">console.log</span>(<span class="syntax-v">car</span>.key); <span class="syntax-c">// Output 1</span><br>
+                            <span class="syntax-f">console.log</span>(<span class="syntax-v">car</span>[<span class="syntax-v">key</span>]); <span class="syntax-c">// Output 2</span>
+                        </div>
+                        <h4 class="font-semibold text-slate-800 mb-2">What will Output 1 and Output 2 be?</h4>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="checkQuiz(this, 'undefined', 'objects')" class="w-full py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm text-left">Output 1: "Toyota", Output 2: "Toyota"</button>
+                            <button onclick="checkQuiz(this, 'undefined', 'objects')" class="w-full py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm text-left">Output 1: undefined, Output 2: "Toyota"</button>
+                            <button onclick="checkQuiz(this, 'undefined', 'objects')" class="w-full py-2 px-4 border border-slate-300 rounded hover:bg-slate-50 text-sm text-left">Output 1: Error, Output 2: "Toyota"</button>
+                        </div>
+                        <div class="feedback hidden mt-3 text-sm p-3 rounded bg-slate-100"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task 1: Sum -->
+            <section id="task-sum" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Part 2: Challenge 1</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Array Summation (Loops)</h2>
+                    <p class="text-slate-600 mt-2">Write an algorithm using a <code>for</code> loop to sum all numbers in an array.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Input Array Elements (comma separated)</label>
+                        <input type="text" id="sum-input" class="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-indigo-500 mb-4 font-code" value="10, 20, 30, 40">
+                        <button onclick="runSum()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition shadow-sm">Calculate Sum via Loop</button>
+                        
+                        <div class="mt-6 p-4 bg-slate-50 rounded border border-slate-200 text-center">
+                            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Total Sum</div>
+                            <div id="sum-result" class="text-3xl font-bold text-indigo-700">-</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-xl p-6 relative group overflow-hidden flex flex-col justify-center">
+                        <div class="absolute inset-0 bg-slate-800 flex flex-col items-center justify-center z-10 group-hover:opacity-0 transition-opacity duration-300 cursor-pointer p-6 text-center">
+                            <span class="text-3xl mb-2">👀</span>
+                            <span class="text-white font-bold">Hover to see the Loop Logic</span>
+                            <span class="text-slate-400 text-sm mt-2">No array methods used, just a pure accumulator loop.</span>
+                        </div>
+                        <div class="font-code text-sm text-slate-300">
+<pre>
+<span class="syntax-k">function</span> <span class="syntax-f">sumArray</span>(<span class="syntax-v">arr</span>) {
+  <span class="syntax-k">let</span> <span class="syntax-v">total</span> = <span class="syntax-n">0</span>;
+  <span class="syntax-k">for</span> (<span class="syntax-k">let</span> <span class="syntax-v">i</span> = <span class="syntax-n">0</span>; <span class="syntax-v">i</span> < <span class="syntax-v">arr</span>.<span class="syntax-o">length</span>; <span class="syntax-v">i</span>++) {
+    <span class="syntax-v">total</span> += <span class="syntax-v">arr</span>[<span class="syntax-v">i</span>];
+  }
+  <span class="syntax-k">return</span> <span class="syntax-v">total</span>;
+}
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task 2: Max -->
+            <section id="task-max" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Part 2: Challenge 2</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Find the Maximum</h2>
+                    <p class="text-slate-600 mt-2">Iterate through an array to find the highest value. <em>Do not use <code>Math.max()</code></em>.</p>
+                </header>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Input Numbers (comma separated)</label>
+                        <input type="text" id="max-input" class="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-indigo-500 mb-4 font-code" value="5, 12, 8, 99, 21">
+                        <button onclick="runMax()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition shadow-sm">Find Max via Loop</button>
+                        
+                        <div class="mt-6 p-4 bg-slate-50 rounded border border-slate-200 text-center">
+                            <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Maximum Value</div>
+                            <div id="max-result" class="text-3xl font-bold text-green-600">-</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 rounded-xl p-6 relative group overflow-hidden flex flex-col justify-center">
+                        <div class="absolute inset-0 bg-slate-800 flex flex-col items-center justify-center z-10 group-hover:opacity-0 transition-opacity duration-300 cursor-pointer p-6 text-center">
+                            <span class="text-3xl mb-2">👀</span>
+                            <span class="text-white font-bold">Hover to see the Loop Logic</span>
+                            <span class="text-slate-400 text-sm mt-2">Store the first item as 'max', then compare it against the rest.</span>
+                        </div>
+                        <div class="font-code text-sm text-slate-300">
+<pre>
+<span class="syntax-k">function</span> <span class="syntax-f">findMax</span>(<span class="syntax-v">arr</span>) {
+  <span class="syntax-k">let</span> <span class="syntax-v">maxNum</span> = <span class="syntax-v">arr</span>[<span class="syntax-n">0</span>];
+  <span class="syntax-k">for</span> (<span class="syntax-k">let</span> <span class="syntax-v">i</span> = <span class="syntax-n">1</span>; <span class="syntax-v">i</span> < <span class="syntax-v">arr</span>.<span class="syntax-o">length</span>; <span class="syntax-v">i</span>++) {
+    <span class="syntax-k">if</span> (<span class="syntax-v">arr</span>[<span class="syntax-v">i</span>] > <span class="syntax-v">maxNum</span>) {
+      <span class="syntax-v">maxNum</span> = <span class="syntax-v">arr</span>[<span class="syntax-v">i</span>];
+    }
+  }
+  <span class="syntax-k">return</span> <span class="syntax-v">maxNum</span>;
+}
+</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task 3: Bouncer -->
+            <section id="task-bouncer" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Part 2: Challenge 3</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">The Array Bouncer (Custom Filter)</h2>
+                    <p class="text-slate-600 mt-2">Remove all occurrences of a specific word from an array, creating a new array. <strong>Do not use <code>.filter()</code>.</strong></p>
+                </header>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Original Array Items (comma separated)</label>
+                            <input type="text" id="bouncer-arr" class="w-full border border-slate-300 rounded p-3 focus:outline-none focus:border-indigo-500 font-code text-sm" value="apple, banana, apple, cherry, apple">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Target to Remove</label>
+                            <input type="text" id="bouncer-target" class="w-full border border-red-300 text-red-700 bg-red-50 rounded p-3 focus:outline-none focus:border-red-500 font-bold" value="apple">
+                        </div>
+                    </div>
+                    
+                    <button onclick="runBouncer()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition shadow-sm mb-6">Run Custom Filter Loop</button>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-4 rounded border border-slate-200 text-center">
+                            <span class="text-xs font-bold text-slate-500 block mb-2">New Cleaned Array:</span>
+                            <div id="bouncer-result" class="font-code font-bold text-green-600 bg-white p-2 rounded border border-green-200 min-h-[40px] flex items-center justify-center">[]</div>
+                        </div>
+                        <div class="bg-slate-900 rounded p-4 flex flex-col justify-center text-sm font-code text-slate-300">
+                            <span class="text-slate-500 mb-1">// Algorithmic thinking:</span>
+                            <span class="syntax-k">let</span> <span class="syntax-v">newArr</span> = [];<br>
+                            <span class="syntax-c">// Loop old array. If item !== target, push to newArr.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Task 4: Object Factory -->
+            <section id="task-obj" class="view-section hidden fade-enter">
+                <header class="mb-6">
+                    <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Part 2: Challenge 4</span>
+                    <h2 class="text-2xl font-bold text-slate-900 mt-1">Object Factory</h2>
+                    <p class="text-slate-600 mt-2">Create an object from inputs, then dynamically add a new property to it.</p>
+                </header>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="flex flex-col md:flex-row">
+                        <div class="p-6 md:w-1/2 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50">
+                            <h4 class="font-bold text-slate-700 mb-4">Step 1: Create Base Object</h4>
+                            <div class="space-y-3 mb-6">
+                                <input type="text" id="obj-name" placeholder="User Name (e.g. Sarah)" class="w-full border rounded p-2 text-sm">
+                                <input type="number" id="obj-age" placeholder="Age (e.g. 28)" class="w-full border rounded p-2 text-sm">
+                            </div>
+                            
+                            <h4 class="font-bold text-slate-700 mb-4">Step 2: Add Dynamic Property</h4>
+                            <div class="flex gap-2 mb-4">
+                                <input type="text" id="obj-key" placeholder="New Key (e.g. role)" class="w-1/2 border rounded p-2 text-sm font-code">
+                                <input type="text" id="obj-val" placeholder="Value (e.g. Admin)" class="w-1/2 border rounded p-2 text-sm font-code">
+                            </div>
+
+                            <button onclick="buildObject()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded transition">Build & Update Object</button>
+                        </div>
+                        
+                        <div class="p-6 md:w-1/2 bg-slate-900 flex flex-col justify-center">
+                            <h4 class="font-bold text-slate-400 mb-2 text-sm uppercase tracking-wider">Object State (console.log)</h4>
+                            <pre id="obj-result" class="text-green-400 font-code text-sm leading-loose bg-black p-4 rounded-lg border border-slate-700 min-h-[150px]">
+{
+  // Waiting for input...
+}
+                            </pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // --- State & Chart ---
+        const state = {
+            scores: { arrays: 1, objects: 1, loops: 1, problem: 1 }
+        };
+
+        let skillChart;
+
+        function initChart() {
+            const ctx = document.getElementById('skillChart').getContext('2d');
+            skillChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Array Basics', 'Object Basics', 'Loop Logic', 'Algorithmic Problem Solving'],
+                    datasets: [{
+                        label: 'Mastery Level',
+                        data: [1, 1, 1, 1],
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)', // Indigo
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        pointBackgroundColor: '#4f46e5',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function updateScore(category, pts) {
+            const idx = { 'arrays': 0, 'objects': 1, 'loops': 2, 'problem': 3 }[category];
+            if(skillChart.data.datasets[0].data[idx] < 10) {
+                skillChart.data.datasets[0].data[idx] = Math.min(10, skillChart.data.datasets[0].data[idx] + pts);
+                skillChart.update();
+            }
+        }
+
+        // --- Navigation ---
+        function nav(targetId) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+                if(el.dataset.target === targetId) el.classList.add('active');
+            });
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(targetId).classList.remove('hidden');
+
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('overlay').classList.add('hidden');
+        }
+
+        // --- Logic: Theory Quizzes ---
+        function checkQuiz(btn, expectedStr, category) {
+            const isCorrect = btn.innerText.includes(expectedStr);
+            const feedback = btn.parentElement.nextElementSibling;
+            feedback.classList.remove('hidden');
+            
+            Array.from(btn.parentElement.children).forEach(b => b.disabled = true);
+
+            if(isCorrect) {
+                btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+                feedback.innerHTML = `✅ <strong>Correct!</strong> Explanation checks out.`;
+                feedback.classList.add('text-green-700', 'bg-green-50');
+                updateScore(category, 5);
+            } else {
+                btn.classList.add('bg-red-50', 'border-red-300', 'text-red-700');
+                feedback.innerHTML = `❌ <strong>Incorrect.</strong> Try analyzing the code execution step-by-step next time.`;
+                feedback.classList.add('text-red-700', 'bg-red-50');
+            }
+        }
+
+        // --- Logic: Problem Solving ---
+        function parseArrayInput(inputId, isNumeric = true) {
+            const val = document.getElementById(inputId).value;
+            if(!val) return [];
+            const arr = val.split(',').map(s => s.trim());
+            return isNumeric ? arr.map(Number).filter(n => !isNaN(n)) : arr;
+        }
+
+        function runSum() {
+            const arr = parseArrayInput('sum-input', true);
+            let total = 0;
+            // The core requested logic: raw loop
+            for(let i = 0; i < arr.length; i++) {
+                total += arr[i];
+            }
+            document.getElementById('sum-result').innerText = total;
+            updateScore('loops', 3);
+            updateScore('problem', 2);
+        }
+
+        function runMax() {
+            const arr = parseArrayInput('max-input', true);
+            if(arr.length === 0) return;
+            
+            let maxNum = arr[0];
+            // Raw loop logic
+            for(let i = 1; i < arr.length; i++) {
+                if(arr[i] > maxNum) {
+                    maxNum = arr[i];
+                }
+            }
+            document.getElementById('max-result').innerText = maxNum;
+            updateScore('loops', 3);
+            updateScore('problem', 2);
+        }
+
+        function runBouncer() {
+            const arr = parseArrayInput('bouncer-arr', false);
+            const target = document.getElementById('bouncer-target').value.trim();
+            
+            let newArr = [];
+            // Raw custom filter logic without .filter()
+            for(let i = 0; i < arr.length; i++) {
+                if(arr[i] !== target) {
+                    newArr.push(arr[i]);
+                }
+            }
+            
+            document.getElementById('bouncer-result').innerText = `[ "${newArr.join('", "')}" ]`;
+            updateScore('loops', 4);
+            updateScore('problem', 4);
+        }
+
+        function buildObject() {
+            const name = document.getElementById('obj-name').value;
+            const ageStr = document.getElementById('obj-age').value;
+            const newKey = document.getElementById('obj-key').value;
+            const newVal = document.getElementById('obj-val').value;
+
+            // 1. Create Base Object
+            let userObj = {
+                name: name || "Anonymous",
+                age: ageStr ? Number(ageStr) : "Unknown"
+            };
+
+            // 2. Add dynamic property using bracket notation
+            if(newKey) {
+                userObj[newKey] = newVal;
+            }
+
+            // Display
+            const displayStr = "{\n" + Object.keys(userObj).map(k => `  "${k}": "${userObj[k]}"`).join(",\n") + "\n}";
+            document.getElementById('obj-result').innerText = displayStr;
+            updateScore('objects', 5);
+        }
+
+        // --- Init ---
+        window.addEventListener('load', () => {
+            initChart();
+
+            document.getElementById('menuBtn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('overlay').classList.remove('hidden');
+            });
+            document.getElementById('overlay').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('overlay').classList.add('hidden');
+            });
+        });
+
+    </script>
+</body>
+</html>
